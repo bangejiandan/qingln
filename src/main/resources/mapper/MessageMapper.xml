@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.MessageMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Message">
+        <id column="id" property="id"/>
+        <result column="sender_id" property="senderId"/>
+        <result column="receiver_id" property="receiverId"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="reply_count" property="replyCount"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, sender_id, receiver_id, content, type, like_count, reply_count, status, created_at, updated_at, deleted
+    </sql>
+
+    <!-- 分页查询留言列表 -->
+    <select id="selectWithPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM messages
+        <where>
+            deleted = 0
+            <if test="type != null">
+                AND type = #{type}
+            </if>
+            <if test="senderId != null">
+                AND sender_id = #{senderId}
+            </if>
+            <if test="receiverId != null">
+                AND receiver_id = #{receiverId}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询用户的留言统计 -->
+    <select id="selectMessageCountByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM messages
+        WHERE deleted = 0
+          AND sender_id = #{userId}
+    </select>
+
+    <!-- 查询热门留言 (按点赞数排序) -->
+    <select id="selectPopularMessages" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM messages
+        WHERE deleted = 0
+        ORDER BY like_count DESC, created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 更新留言点赞数 -->
+    <update id="updateLikeCount">
+        UPDATE messages
+        SET
+            like_count = like_count + #{increment},
+            updated_at = NOW()
+        WHERE id = #{messageId}
+          AND deleted = 0
+          AND like_count + #{increment} >= 0
+    </update>
+
+    <!-- 更新留言回复数 -->
+    <update id="updateReplyCount">
+        UPDATE messages
+        SET
+            reply_count = reply_count + #{increment},
+            updated_at = NOW()
+        WHERE id = #{messageId}
+          AND deleted = 0
+          AND reply_count + #{increment} >= 0
+    </update>
+
+</mapper>

@@ -1,0 +1,68 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.AlbumMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Album">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="cover_photo_id" property="coverPhotoId" jdbcType="BIGINT"/>
+        <result column="photo_count" property="photoCount" jdbcType="INTEGER"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, name, description, cover_photo_id, photo_count, created_at, updated_at, status
+    </sql>
+
+    <!-- 根据用户ID查询相册列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM album
+        WHERE user_id = #{userId}
+        AND status = 1
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据用户ID统计相册数量 -->
+    <select id="countByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM album
+        WHERE user_id = #{userId}
+        AND status = 1
+    </select>
+
+    <!-- 增加相册照片数量 -->
+    <update id="incrementPhotoCount">
+        UPDATE album
+        SET photo_count = photo_count + 1,
+            updated_at = NOW()
+        WHERE id = #{albumId}
+        AND status = 1
+    </update>
+
+    <!-- 减少相册照片数量 -->
+    <update id="decrementPhotoCount">
+        UPDATE album
+        SET photo_count = photo_count - 1,
+            updated_at = NOW()
+        WHERE id = #{albumId}
+        AND status = 1
+        AND photo_count > 0
+    </update>
+
+    <!-- 批量更新相册封面 -->
+    <update id="updateCoverPhoto">
+        UPDATE album
+        SET cover_photo_id = #{photoId},
+            updated_at = NOW()
+        WHERE id = #{albumId}
+        AND status = 1
+    </update>
+
+</mapper>

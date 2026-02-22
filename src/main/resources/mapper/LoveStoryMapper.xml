@@ -1,0 +1,143 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.LoveStoryMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.LoveStory">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="story_type" property="storyType"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="views_count" property="viewsCount"/>
+        <result column="likes_count" property="likesCount"/>
+        <result column="comments_count" property="commentsCount"/>
+        <result column="is_public" property="isPublic"/>
+        <result column="tags" property="tags"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, content, story_type, cover_image, views_count, likes_count, comments_count, 
+        is_public, tags, status, created_at, updated_at, deleted
+    </sql>
+
+    <!-- 根据用户ID查询爱情故事列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据类型查询爱情故事列表 -->
+    <select id="selectByType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND story_type = #{storyType}
+        AND deleted = 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据日期范围查询爱情故事列表 -->
+    <select id="selectByDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND created_at BETWEEN #{startDate} AND #{endDate}
+        AND deleted = 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据标签查询爱情故事列表 -->
+    <select id="selectByTag" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND tags LIKE CONCAT('%', #{tag}, '%')
+        AND deleted = 0
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询公开的爱情故事列表 -->
+    <select id="selectPublicStories" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE is_public = 1
+        AND status = 1
+        AND deleted = 0
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 增加浏览量 -->
+    <update id="incrementViewsCount">
+        UPDATE love_story
+        SET
+            views_count = views_count + 1,
+            updated_at = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+    </update>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikesCount">
+        UPDATE love_story
+        SET
+            likes_count = likes_count + #{count},
+            updated_at = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+        AND likes_count + #{count} >= 0
+    </update>
+
+    <!-- 增加评论数 -->
+    <update id="incrementCommentsCount">
+        UPDATE love_story
+        SET
+            comments_count = comments_count + #{count},
+            updated_at = NOW()
+        WHERE id = #{id}
+        AND deleted = 0
+        AND comments_count + #{count} >= 0
+    </update>
+
+    <!-- 按点赞数排序查询爱情故事 -->
+    <select id="selectOrderByLikes" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY likes_count DESC, created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 搜索爱情故事（按标题和内容） -->
+    <select id="searchStories" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM love_story
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        AND (
+            title LIKE CONCAT('%', #{keyword}, '%')
+            OR content LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

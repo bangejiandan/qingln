@@ -1,0 +1,79 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.CountdownMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Countdown">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="target_date" property="targetDate"/>
+        <result column="type" property="type"/>
+        <result column="is_top" property="isTop"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, description, target_date, type, is_top, 
+        status, created_at, updated_at, deleted
+    </sql>
+
+    <!-- 根据用户ID查询倒计时列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM countdown
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        ORDER BY target_date
+    </select>
+
+    <!-- 根据用户ID查询即将到期的倒计时（未来7天内） -->
+    <select id="selectUpcomingByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM countdown
+        WHERE user_id = #{userId}
+        AND target_date BETWEEN #{now} AND #{future}
+        AND deleted = 0
+        ORDER BY target_date
+    </select>
+
+    <!-- 根据日期范围查询倒计时 -->
+    <select id="selectByDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM countdown
+        WHERE user_id = #{userId}
+        AND target_date BETWEEN #{startDate} AND #{endDate}
+        AND deleted = 0
+        ORDER BY target_date
+    </select>
+
+    <!-- 根据类型查询倒计时 -->
+    <select id="selectByType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM countdown
+        WHERE user_id = #{userId}
+        AND type = #{type}
+        AND deleted = 0
+        ORDER BY target_date
+    </select>
+
+    <!-- 查询置顶的倒计时 -->
+    <select id="selectTopCountdowns" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM countdown
+        WHERE user_id = #{userId}
+        AND is_top = 1
+        AND deleted = 0
+        ORDER BY target_date
+    </select>
+
+</mapper>

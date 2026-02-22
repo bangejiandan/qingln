@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.AnniversaryMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="anniversaryResultMap" type="com.qinglu.entity.Anniversary">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="date" property="date"/>
+        <result column="type" property="type"/>
+        <result column="is_recurring" property="isRecurring"/>
+        <result column="importance" property="importance"/>
+        <result column="reminder_enabled" property="reminderEnabled"/>
+        <result column="reminder_days" property="reminderDays"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 基础查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, description, date, type, is_recurring, importance, 
+        reminder_enabled, reminder_days, deleted
+    </sql>
+
+    <!-- 根据用户ID查询所有纪念日 -->
+    <select id="selectByUserId" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} AND deleted = 0
+        ORDER BY date
+    </select>
+
+    <!-- 查询即将到来的纪念日 -->
+    <select id="selectUpcomingAnniversaries" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} 
+        AND deleted = 0
+        AND date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY date
+    </select>
+
+    <!-- 根据用户ID和日期范围查询纪念日 -->
+    <select id="selectByUserIdAndDateRange" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} 
+        AND deleted = 0
+        AND date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY date
+    </select>
+
+    <!-- 根据用户ID查询即将到来的纪念日 -->
+    <select id="selectUpcomingByUserId" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} 
+        AND deleted = 0
+        AND date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY date
+    </select>
+
+    <!-- 查询用户的重要纪念日 -->
+    <select id="selectByImportance" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} 
+        AND importance = #{importance}
+        AND deleted = 0
+        ORDER BY date
+    </select>
+
+    <!-- 查询需要提醒的纪念日 -->
+    <select id="selectForReminder" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE deleted = 0 
+        AND reminder_enabled = 1
+        AND date = #{reminderDate}
+        ORDER BY date
+    </select>
+
+    <!-- 使用MyBatis-Plus Page对象分页查询用户的纪念日 -->
+    <select id="selectByUserIdWithPage" resultMap="anniversaryResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId}
+        AND deleted = 0
+        <if test="type != null">
+            AND type = #{type}
+        </if>
+        ORDER BY date
+    </select>
+
+    <!-- 使用pageNum和pageSize参数分页查询用户的纪念日 -->
+    <select id="selectByUserIdWithPage" resultMap="anniversaryResultMap" parameterType="map">
+        SELECT <include refid="Base_Column_List"/>
+        FROM anniversaries
+        WHERE user_id = #{userId} AND deleted = 0
+        ORDER BY date
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计用户的纪念日总数 -->
+    <select id="countByUserId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM anniversaries
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+ </mapper>

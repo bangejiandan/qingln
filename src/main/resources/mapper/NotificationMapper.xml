@@ -1,0 +1,112 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.NotificationMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Notification">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="INTEGER"/>
+        <result column="is_read" property="isRead" jdbcType="INTEGER"/>
+        <result column="priority" property="priority" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, content, type, is_read, priority, create_time, update_time
+    </sql>
+
+    <!-- 根据用户ID获取通知列表 -->
+    <select id="getNotificationsByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据用户ID和已读状态获取通知列表 -->
+    <select id="getNotificationsByUserIdAndIsRead" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        AND is_read = #{isRead}
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据用户ID和通知类型获取通知列表 -->
+    <select id="getNotificationsByUserIdAndType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        AND type = #{type}
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 更新用户所有通知为已读 -->
+    <update id="markAllAsReadByUserId">
+        UPDATE notification
+        SET is_read = 1,
+            update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 统计用户未读通知数量 -->
+    <select id="countUnreadByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM notification
+        WHERE user_id = #{userId}
+        AND is_read = 0
+    </select>
+
+    <!-- 根据用户ID和日期范围获取通知 -->
+    <select id="getNotificationsByUserIdAndDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        AND create_time BETWEEN #{startDate} AND #{endDate}
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 批量删除用户的通知 -->
+    <delete id="batchDeleteByUserId">
+        DELETE FROM notification
+        WHERE user_id = #{userId}
+        AND id IN
+        <foreach collection="notificationIds" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据用户ID和优先级获取通知 -->
+    <select id="getNotificationsByUserIdAndPriority" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        AND priority = #{priority}
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 获取用户最近的通知 -->
+    <select id="getRecentNotifications" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM notification
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{count}
+    </select>
+
+</mapper>

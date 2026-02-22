@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.PhotoMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Photo">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="url" property="url"/>
+        <result column="thumbnail_url" property="thumbnailUrl"/>
+        <result column="category" property="category"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, user_id, title, description, url, thumbnail_url, category, 
+        like_count, view_count, status, created_at, updated_at, deleted
+    </sql>
+
+    <!-- 分页查询用户的照片 -->
+    <select id="selectByUserIdWithPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM photo
+        <where>
+            deleted = 0
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="category != null">
+                AND category = #{category}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询用户的照片统计 -->
+    <select id="selectPhotoCountByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*) 
+        FROM photo 
+        WHERE deleted = 0 
+        AND user_id = #{userId}
+    </select>
+
+    <!-- 查询热门照片 (按点赞数排序) -->
+    <select id="selectPopularPhotos" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM photo
+        WHERE deleted = 0
+        ORDER BY like_count DESC, created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 查询最新照片 -->
+    <select id="selectLatestPhotos" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM photo
+        WHERE deleted = 0
+        <if test="userId != null">
+            AND user_id = #{userId}
+        </if>
+        ORDER BY created_at DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 按分类统计照片数量 -->
+    <select id="selectCategoryStatistics" resultType="java.lang.Object">
+        SELECT 
+            category,
+            COUNT(*) as count
+        FROM photo
+        WHERE deleted = 0
+        AND user_id = #{userId}
+        GROUP BY category
+        ORDER BY count DESC
+    </select>
+
+    <!-- 更新照片点赞数 -->
+    <update id="updateLikeCount">
+        UPDATE photo
+        SET 
+            like_count = like_count + #{increment},
+            updated_at = NOW()
+        WHERE id = #{photoId} 
+        AND deleted = 0
+        AND like_count + #{increment} >= 0
+    </update>
+
+    <!-- 更新照片浏览次数 -->
+    <update id="updateViewCount">
+        UPDATE photo
+        SET 
+            view_count = view_count + #{increment},
+            updated_at = NOW()
+        WHERE id = #{photoId} 
+        AND deleted = 0
+        AND view_count + #{increment} >= 0
+    </update>
+
+</mapper>

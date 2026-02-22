@@ -1,0 +1,118 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qinglu.mapper.PaymentMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.qinglu.entity.Payment">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="order_no" property="orderNo" jdbcType="VARCHAR"/>
+        <result column="amount" property="amount" jdbcType="DOUBLE"/>
+        <result column="currency" property="currency" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="INTEGER"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="payment_method" property="paymentMethod" jdbcType="INTEGER"/>
+        <result column="third_party_trade_no" property="thirdPartyTradeNo" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, order_no, amount, currency, type, status, payment_method, 
+        third_party_trade_no, description, created_at, updated_at
+    </sql>
+
+    <!-- 根据用户ID获取支付记录列表 -->
+    <select id="getPaymentsByUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据用户ID和支付状态获取支付记录列表 -->
+    <select id="getPaymentsByUserIdAndStatus" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE user_id = #{userId}
+        AND status = #{status}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据用户ID和支付类型获取支付记录列表 -->
+    <select id="getPaymentsByUserIdAndType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE user_id = #{userId}
+        AND type = #{type}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据支付流水号查询支付记录 -->
+    <select id="getPaymentByOrderNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <!-- 根据第三方支付交易ID查询支付记录 -->
+    <select id="getPaymentByThirdPartyTradeNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE third_party_trade_no = #{thirdPartyTradeNo}
+    </select>
+
+    <!-- 更新支付状态 -->
+    <update id="updatePaymentStatus">
+        UPDATE payment
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据日期范围获取支付记录 -->
+    <select id="getPaymentsByDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE created_at BETWEEN #{startDate} AND #{endDate}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 获取用户支付总额 -->
+    <select id="getTotalPaymentAmountByUserId" resultType="java.lang.Double">
+        SELECT SUM(amount)
+        FROM payment
+        WHERE user_id = #{userId}
+        AND status = 1 -- 只统计成功支付的
+    </select>
+
+    <!-- 根据支付方式获取支付记录 -->
+    <select id="getPaymentsByPaymentMethod" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM payment
+        WHERE payment_method = #{paymentMethod}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计用户在指定日期范围内的支付次数 -->
+    <select id="countPaymentsByDateRange" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM payment
+        WHERE user_id = #{userId}
+        AND created_at BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+</mapper>
